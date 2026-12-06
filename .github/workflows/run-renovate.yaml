@@ -113,7 +113,12 @@ jobs:
       - name: Compress renovate cache
         if: inputs.repoCache != 'disabled'
         run: |
-          mkdir -p "$cache_dir"
+          # The cache dir may not exist yet (e.g. the first run, or a cache miss
+          # when the extract step bailed out early). If it is absent the runner
+          # user cannot create it because /tmp/renovate is owned by the renovate
+          # container user (uid 12021), so create it as root -- mirroring the
+          # sudo the extract step already uses.
+          sudo mkdir -p "$cache_dir"
           ls "$cache_dir"
           # The -C is important -- otherwise we end up extracting the files with
           # their full path, ultimately leading to a nested directory situation.
