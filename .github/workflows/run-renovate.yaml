@@ -111,8 +111,10 @@ jobs:
 
       # Compression helps performance in the upload step!
       - name: Compress renovate cache
+        if: inputs.repoCache != 'disabled'
         run: |
-          ls $cache_dir
+          mkdir -p "$cache_dir"
+          ls "$cache_dir"
           # The -C is important -- otherwise we end up extracting the files with
           # their full path, ultimately leading to a nested directory situation.
           # To solve *that*, we'd have to extract to root (/), which isn't safe.
@@ -126,4 +128,4 @@ jobs:
           # Since this is updated and restored on every run, we don't need to keep it
           # for long. Just make sure this value is large enough that multiple renovate
           # runs can happen before older cache archives are deleted.
-          retention-days: 1
+          retention-days: 7
