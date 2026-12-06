@@ -39,9 +39,12 @@ on:
 env:
   cache_archive: renovate_cache.tar.gz
   # This is the dir renovate provides -- if we set our own directory via cacheDir, we can run into permissions issues.
-  # It is also possible to cache a higher level of the directory, but it has minimal benefit. While renovate execution
-  # time gets faster, it also takes longer to upload the cache as it grows bigger.
-  cache_dir: /tmp/renovate/cache/renovate/repository
+  # We cache the whole renovate cache dir rather than just the tiny per-repository
+  # `repository` subdirectory: renovate's real cache content lives beside it (the
+  # HTTP cache: renovate-cache-v1/http), so caching `.../renovate/repository` alone
+  # produced an effectively empty artifact. While renovate execution time gets
+  # faster, it also takes longer to upload the cache as it grows bigger.
+  cache_dir: /tmp/renovate/cache/renovate
   # This can be manually changed to bust the cache if neccessary.
   cache_key: renovate-cache
 
@@ -95,7 +98,7 @@ jobs:
           # change ownership to solve this. We also need to have correct permissions in
           # the entire /tmp/renovate tree, not just the section with the repo cache.
           sudo chown -R 12021:root /tmp/renovate/
-          ls -R $cache_dir
+          ls -la "$cache_dir"
 
       - name: Renovate
         uses: renovatebot/github-action@v44.2.6
